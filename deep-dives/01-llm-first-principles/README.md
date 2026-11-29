@@ -2,7 +2,7 @@
 
 **Course:** LLM Academy — From First Principles to Production  
 **Level:** Beginner  
-**Source video:** [Watch on YouTube](https://www.youtube.com/) *(replace this placeholder with the actual video URL after publishing)*  
+**Source video:** [Watch on YouTube]((https://youtu.be/EW74o-zoHZw)/) *(replace this placeholder with the actual video URL after publishing)*  
 **Python:** 3.9+; **dependencies:** standard library only
 
 This lesson shows the core **autoregressive generation loop**:
