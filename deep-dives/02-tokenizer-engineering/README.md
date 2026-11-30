@@ -42,4 +42,4 @@ Tokenization of 'lowest': ['low', 'e', 's', 't'] (len=4)
 
 ## Scope
 
-This lab returns subword strings, not numerical IDs. It does not implement byte-level handling, normalization, chat templates, a fixed base vocabulary or a production tokenizer. The exact video URL can be added after publication.
+This lab returns subword strings, not numerical IDs. It does not implement byte-level handling, normalization, chat templates, a fixed base vocabulary or a production tokenizer. Watch the [Tokenizer Engineering masterclass on YouTube](https://www.youtube.com/watch?v=fc9l7iJbu7Y&list=PLT_SjLfze8uY&index=2).
