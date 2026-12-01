@@ -1,0 +1,9 @@
+# PowerShell instructions — upload Lesson 03
+# Extract the ZIP so the folder deep-dives/03-neural-math-for-llms is inside your existing clone.
+cd "L:\YouTube\LLM\Programs\llm-academy-inside-llms"
+python deep-dives/03-neural-math-for-llms/solutions/neural_math_for_llms.py
+python -m unittest discover -s deep-dives/03-neural-math-for-llms/tests -p 'test_neural_math.py' -v
+git status
+git add deep-dives/03-neural-math-for-llms/
+git commit -m "Add Deep Dive 03 - Neural Math for LLMs"
+git push origin main
