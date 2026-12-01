@@ -63,7 +63,7 @@ All mathematical invariants and PyTorch tensor checks passed successfully.
 
 ## Video and course links
 
-- **Masterclass 03 — Neural Math:** video URL to be added after publication.
+- **Masterclass 03 — Neural Math:** [Watch on YouTube](https://youtu.be/Yie4SkKY2iA?si=f83gHDKxL4fknzxs).
 - [Full masterclass playlist](https://www.youtube.com/playlist?list=PLFWwy9xrhjUg) (verify link before publishing)
 - [Code repository](https://github.com/smmv1974/llm-academy-inside-llms)
 - [Deep Dive 03 folder](https://github.com/smmv1974/llm-academy-inside-llms/tree/main/deep-dives/03-neural-math-for-llms) (available after push)
