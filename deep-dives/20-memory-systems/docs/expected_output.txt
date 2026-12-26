@@ -1,0 +1,3 @@
+TTL Validation Passed: Record active at Day 15, excluded at Day 31.
+Versioning Invariant Passed: Version 1 superseded; Version 2 active.
+GDPR Deletion Passed: User records purged completely.

@@ -1,0 +1,281 @@
+# LLM ACADEMY — INSIDE THE CODE
+## CW-14 — Inside the Code: Executing State-Space and Hybrid Models in PyTorch
+### MASTER VIDEO GENERATION PROMPT — STRICT CODE-FIRST MODE (CW-13 GOLD STANDARD)
+
+---
+
+# 1. PRIMARY DIRECTIVE — THIS IS A CODE WALKTHROUGH, NOT A LECTURE
+
+Generate a professional, practical, developer-led Python code execution walkthrough. The viewer must feel that a senior PyTorch engineer opens a real Python file in an IDE, reads it from top to bottom, highlights statements, traces execution, and verifies actual outputs.
+
+This is NOT a theoretical lecture on Mamba, state-space models, continuous-time systems or hybrid LLMs. This is NOT an animated architecture explainer or a slide deck containing occasional snippets. The supplied Python implementation is the main visual subject.
+
+Repeat throughout:
+READ THE CODE → HIGHLIGHT THE STATEMENT → TRACE THE EXECUTION → INSPECT THE STATE/TENSOR → VERIFY THE OUTPUT → SCROLL TO THE NEXT STATEMENT.
+
+# 2. ABSOLUTE CODE SCREEN-TIME REQUIREMENT
+
+At least 80% of the total video MUST display readable, authentic source code from the supplied Python file. Preferred target: 90% or more. This overrides all visual and creative decisions.
+
+For 10 minutes: target 9 minutes of code; absolute minimum 8 minutes.
+For 8 minutes: target 7 minutes 12 seconds; minimum 6 minutes 24 seconds.
+If the generator produces only 5 minutes: target 4 minutes 30 seconds; minimum 4 minutes.
+
+Do not count pseudocode, isolated lines on whiteboards, fake code, hand-drawn laptops, equations alone or full-screen diagrams as code time. Keep source visible during recurrence arithmetic, tensor inspection, retention comparisons, memory calculations and terminal results. When time is limited, shorten narration, not code visibility or verification. Never replace an execution scene with a lecture.
+
+# 3. VIDEO FORMAT AND VISUAL STYLE
+
+Title: Inside the Code: Executing State-Space and Hybrid Models in PyTorch
+Series: LLM ACADEMY — INSIDE THE CODE
+Format: 16:9 widescreen. Target 8–10 minutes; preferred maximum 11 minutes. Scene timings below are proportional guidance, not mandatory runtime.
+
+Use the CW-13 developer-workspace visual language: two persistent dark charcoal rectangular panels on a clean off-white or light-grey background. Monospaced code, cyan or copper active-line highlights, gold for KV cache values, green for verified results. Prioritize readability over decoration. No cinematic obsidian stage, glowing cylinders, futuristic servers or title sequence. The lesson is a developer companion, not the original Deep Dive 14 lecture.
+
+# 4. SOURCE MATERIAL — STRICT IMPLEMENTATION FIDELITY
+
+PRIMARY SOURCE: cw14_state_space_and_hybrid_models.py
+EXECUTION REFERENCE: cw14_expected_output.txt
+
+The Python file is the storyboard; its order determines the walkthrough. The output file is the authority for terminal results. Use exact identifiers, code, indentation, dimensions, constants, print strings and assertions. Long lines may wrap visually without changing their contents.
+
+Do not invent alternative recurrence implementations, selective gates, real Mamba kernels, a working hybrid network or performance measurements. This script is a toy fixed-parameter linear recurrence plus an illustrative buffer ledger. The scalar function uses Python floats; the vector module uses PyTorch tensors. The memory audit calculates bytes; it does not allocate giant caches or benchmark GPU memory. If the original topic markdown is available, use it only as background; it must not override these instructions or the supplied executable source.
+
+# 5. PERSISTENT TWO-PANEL DEVELOPER WORKSPACE
+
+LEFT — ACTUAL SOURCE CODE (55–60%): filename, dark editor, monospaced font, syntax highlighting, line numbers, correct indentation, active-line selection, 8–14 readable relevant lines, smooth vertical scrolling. Use the same editor throughout. No fake filenames or miniature unreadable text.
+
+RIGHT — SYNCHRONIZED EXECUTION INSPECTOR (40–45%): input tokens, scalar state history, matrix weights, tensor shapes, previous/current hidden state, projected inputs, outputs, terminal results, theoretical versus calculated deltas, memory ledger and assertion status. Use compact tables and arrows. Never allow a diagram or chart to replace the left code panel.
+
+Connect the active line to its specific result with a thin animated arrow. Keep past values visible only as needed for the next computation.
+
+# 6. VISUAL EXECUTION GRAMMAR
+
+For every important operation: show surrounding code; highlight one exact statement; briefly explain its purpose; reveal inputs and output in the inspector; draw an arrow from statement to result; move to the next statement. The viewer must know what the line does, its input, its output, and why it is necessary.
+
+# 7. SCENE 01 — OPEN THE ACTUAL FILE AND IMPORTS (00:00–00:20)
+
+CODE MUST BE VISIBLE FROM THE FIRST FRAME. Open cw14_state_space_and_hybrid_models.py. No opening theory or title animation.
+
+Show the actual docstring and imports:
+    import torch
+    import torch.nn as nn
+    from typing import List, Tuple
+
+Highlight each in sequence. Right inspector: torch → tensor operations; nn → modules, parameters and linear projections; List and Tuple → type annotations. Explain that the file implements a toy recurrence and verifies its behavior, not a complete Mamba model.
+
+Suggested narration: “Let's open our state-space implementation and trace exactly how a new input changes the hidden state. Then we'll execute the vector module, measure retention and calculate the memory required by a hybrid architecture.” Keep code visible and scroll immediately.
+
+# 8. SCENE 02 — SCALAR RECURRENCE FUNCTION (00:20–01:15)
+
+Display run_scalar_recurrence, including its actual signature and body:
+    h_states = []
+    h_current = h0
+    for x_t in x_seq:
+        h_current = a * h_current + b * x_t
+        h_states.append(h_current)
+    return h_states
+
+Highlight the signature: x_seq is a Python list; a=0.5, b=1.0, h0=0.0 are defaults. Explain the list stores the complete trace for teaching, whereas h_current is the single rolling scalar state.
+
+Use the later canonical test x=[2.0,4.0,6.0]. Initially h_current=0.0 and h_states=[]. Highlight the loop and update statement. On the right, animate three executions of the SAME line:
+    t=1: 0.5*0 + 1*2 = 2.0; append → [2.0]
+    t=2: 0.5*2 + 1*4 = 5.0; append → [2.0,5.0]
+    t=3: 0.5*5 + 1*6 = 8.5; append → [2.0,5.0,8.5]
+
+Use different highlights for the old state and new input; update h_current only after computing the sum. Highlight return h_states and show [2.0,5.0,8.5]. Do not imply the complete saved history list is constant memory. Keep function visible rather than showing a standalone mathematical slide.
+
+# 9. SCENE 03 — ToyVectorSSM CONSTRUCTOR (01:15–01:55)
+
+Scroll to class ToyVectorSSM(nn.Module) and its constructor. Highlight in order:
+    super().__init__()
+    self.d_state = d_state
+    self.A_diag = nn.Parameter(torch.ones(d_state) * 0.5)
+    self.B_proj = nn.Linear(d_in, d_state, bias=False)
+    self.C_proj = nn.Linear(d_state, d_in, bias=False)
+
+Right inspector: use later deterministic experiment d_in=2, d_state=3. A_diag=[0.5,0.5,0.5], shape [3]; B_proj.weight shape [3,2]; C_proj.weight shape [2,3]. Explain A_diag is a registered trainable diagonal transition, not a dense matrix; B projects input to state space; C projects state back to input width. Parameters are fixed across sequence steps in this example, not input-dependent. No training is performed. Do not claim stability is enforced after training. Display the actual weights in Scene 08 and use their dimensions here.
+
+# 10. SCENE 04 — FORWARD METHOD: INITIALIZE AND SLICE (01:55–02:35)
+
+Show the actual method signature and lines:
+    B, T, D = x_seq.shape
+    h = x_seq.new_zeros(B, self.d_state)
+    y_list = []
+    for t in range(T):
+        x_t = x_seq[:, t, :]
+
+Right inspector: later input x_vec=[[[2.,0.],[4.,1.],[6.,2.]]], shape [1,3,2]. Reveal B=1, T=3, D=2. Distinguish local B (batch size) from B_proj (input projection). h=[[0.,0.,0.]], shape [1,3]; y_list=[]; new_zeros preserves input device and dtype. At Python index t=0 (mathematical step 1), select x_t=[[2.,0.]], shape [1,2]. Highlight only the selected slice. No invented batch dimension or extra tokens.
+
+# 11. SCENE 05 — EXECUTE THE VECTOR STATE UPDATE (02:35–03:40)
+
+THIS IS THE CENTRAL CODE EXECUTION SCENE. Keep the actual loop visible:
+    for t in range(T):
+        x_t = x_seq[:, t, :]
+        h = self.A_diag * h + self.B_proj(x_t)
+        y_t = self.C_proj(h)
+        y_list.append(y_t)
+
+Use the actual deterministic weights assigned later in main:
+    B_proj.weight = [[1,0],[0,1],[1,1]]
+    C_proj.weight = [[1,0,1],[0,1,1]]
+    A_diag = [0.5,0.5,0.5]
+These are inspector labels, not new Python statements.
+
+Highlight self.A_diag * h: [3] broadcasts against [1,3]. Highlight self.B_proj(x_t): [1,2] → [1,3]. Reveal both intermediate results before adding. At each step show old state, decayed state, projected input, new state, and C projection. Keep the following exact arithmetic visible in the right panel while advancing the code highlight:
+    t=0: x=[2,0]; old h=[0,0,0]; decay=[0,0,0]; Bx=[2,0,2]; new h=[2,0,2]; y=[4,2].
+    t=1: x=[4,1]; old h=[2,0,2]; decay=[1,0,1]; Bx=[4,1,5]; new h=[5,1,6]; y=[11,7].
+    t=2: x=[6,2]; old h=[5,1,6]; decay=[2.5,0.5,3]; Bx=[6,2,8]; new h=[8.5,2.5,11]; y=[19.5,13.5].
+
+All vectors in this inspector omit the leading batch dimension only for readability; tensor shapes remain [1,3] for h and [1,2] for y_t. Highlight y_t=self.C_proj(h), then y_list.append(y_t) at every step. Show h overwritten with the new state value without implying in-place tensor mutation. The recurrent dependency is visible directly in the source. Do not substitute a glowing recurrent cylinder or a generic state diagram.
+
+# 12. SCENE 06 — STACK OUTPUTS AND RETURN (03:40–04:00)
+
+Highlight:
+    y_out = torch.stack(y_list, dim=1)
+    return y_out, h
+
+Inspector: three [1,2] output tensors stack along dim=1 into [1,3,2]. Show y_out=[[[4.,2.],[11.,7.],[19.5,13.5]]] and h=[[8.5,2.5,11.]], shape [1,3]. Explain why stack creates a time dimension. Separate full sequence output from final rolling state. State size is constant with T for fixed B and d_state; y_list and y_out grow with T, and training may retain activations. This is a full-sequence forward method, not a persistent cross-call streaming API.
+
+# 13. SCENE 07 — HYBRID BUFFER HELPER (04:00–04:45)
+
+Scroll in source order to hybrid_buffer_bytes. Show signature and ledger=[]; highlight the for loop and each branch:
+    if kind == "SSM":
+        state = d_state * D * bytes_per_value
+        kv = 0
+    elif kind == "Attention":
+        state = 0
+        kv = 2 * T * D * bytes_per_value
+    elif kind == "MLP":
+        state, kv = 0, 0
+
+Right inspector with D=4096, d_state=16, bytes_per_value=2, T=4096: SSM state=131072 bytes (0.125 MiB), KV=0; Attention state=0, KV=67108864 bytes (64 MiB); MLP=0 for both persistent sequence buffers. Highlight else/raise ValueError, ledger.append((kind,state,kv)) and return ledger. This is byte accounting, not a hybrid forward pass. MLP still has parameters and temporary activations; zero only refers to modeled persistent sequence buffers.
+
+# 14. SCENE 08 — MAIN BLOCK AND REAL MODEL EXECUTION (04:45–05:45)
+
+Scroll to if __name__ == '__main__':. Highlight canonical scalar call, print and assertion. Show actual terminal lines:
+    Recurrence States: [2.0, 5.0, 8.5]
+    Canonical Source Math Verified: [2.0, 5.0, 8.5]
+
+Then display ssm=ToyVectorSSM(d_in=2,d_state=3), with torch.no_grad():, the two actual copy_ statements and x_vec. Explain deterministic weights replace random linear initialization; no_grad disables gradient tracking for this demonstration, not training. Highlight y,h_final=ssm(x_vec). Show a compact call trace in inspector: ssm(x_vec) → forward → recurrent loop → stack → return. Then highlight y_short,h_short=ssm(x_vec[:, :1, :]); this is a separate forward call from zero state, not continued streaming. Do not skip actual model invocation.
+
+# 15. SCENE 09 — VERIFY THE VECTOR EXECUTION (05:45–06:15)
+
+Keep actual print statements and torch.allclose assertions visible. Reveal exact terminal output from reference:
+    Vector input / output / final state shapes:
+      (1, 3, 2) (1, 3, 2) (1, 3)
+    Vector outputs: [[[4.0, 2.0], [11.0, 7.0], [19.5, 13.5]]]
+    Final vector state: [[8.5, 2.5, 11.0]]
+    State tensor bytes at T=1 / T=3: 12 12
+    Vector recurrence and fixed state shape: PASS
+
+Highlight h_short.shape == h_final.shape == (1,3). Explain numel() * element_size(): 3 FP32 values × 4 bytes = 12 bytes, both lengths. This is the tensor payload only, not the entire program's memory. Show green PASS only after the actual checks. No GPU allocation claim.
+
+# 16. SCENE 10 — EARLY-TOKEN PERTURBATION (06:15–06:55)
+
+Highlight baseline and perturbed calls, [-1], and delta=h_perturbed-h_baseline. Right inspector:
+    baseline [2,4,6] → [2,5,8.5]
+    perturbed [3,4,6] → [3,5.5,8.75]
+    differences → [1,0.5,0.25]
+    final delta=8.75-8.5=0.25=0.5**2
+
+Distinguish original x1 contribution to h3 (0.5**2 * 2 = 0.50) from the effect of a +1 perturbation (0.25). Keep assert abs(delta-0.25)<1e-5 visible. Show actual output:
+    Perturbation Delta in h_3: 0.2500 (Theoretical: 0.25)
+    Exponential Decay Arithmetic Verified: Delta = 0.25
+
+# 17. SCENE 11 — EXECUTE THE RETENTION SWEEP (06:55–07:35)
+
+Highlight T=50, baseline=[0.0]*T, perturbed=[1.0]+[0.0]*(T-1). Explain zero baseline avoids cancellation of a tiny signal against a large unrelated final state. Highlight the loop over [0.1,0.5,0.9,0.99], the two calls, measured difference, theoretical=a**(T-1), and relative-error assertion. Why 49 powers? The first input is inserted at step 1; 49 transitions follow.
+
+Show the actual output table in inspector (may wrap lines):
+    a=0.10 measured=1.000000e-49 theory=1.000000e-49
+    a=0.50 measured=1.776357e-15 theory=1.776357e-15
+    a=0.90 measured=5.726417e-03 theory=5.726417e-03
+    a=0.99 measured=6.111172e-01 theory=6.111172e-01
+    Retention sweep: PASS
+
+A compact log-scale chart is optional INSIDE the right panel only. Explain a closer to 1 retains more of the unit pulse at step 50; 0.99 retains about 61.1%, not perfect recall. Do not round the smallest values to literal zero or imply all SSMs have this fixed exponential decay.
+
+# 18. SCENE 12 — ATTENTION VS RECURRENT MEMORY ARITHMETIC (07:35–08:20)
+
+Highlight actual T,D,L=4096,4096,32, then:
+    kv_cache_bytes = 2 * L * T * D * 2
+    ssm_state_bytes = L * 16 * D * 2
+
+Right inspector: first factor 2 = keys and values; last factor 2 = FP16 bytes per value. Assumptions: one sequence; 32 layers of each alternative architecture; full-width MHA KV dimension D=4096; illustrative recurrent state width 16*D. KV=2,147,483,648 bytes=2048 MiB; recurrent=4,194,304 bytes=4 MiB. Ratio=0.1953%; KV/state=512. Highlight assert kv_cache_bytes > ssm_state_bytes * 100 and show actual print lines:
+    Memory for T=4096: Attention KV Cache = 2048.0 MiB, SSM State = 4.0 MiB
+    SSM / KV buffer ratio: 0.1953%
+    Memory Advantage Verified: SSM state consumes <1% of KV cache at T=4096.
+
+MiB uses 1024**2. Distinguish this hypothetical FP16 ledger from the tiny FP32 vector experiment. This is not a real Mamba allocation or 512x total VRAM reduction. Model weights, activations, convolution buffers, overhead, GQA/MQA and differing internal widths are not modeled. Persistent state is O(1) in sequence length; full KV cache is O(T). No timing benchmark or lossless retrieval claim.
+
+# 19. SCENE 13 — EXECUTE THE HYBRID LEDGER (08:20–09:00)
+
+Highlight layers=["SSM","SSM","Attention","MLP"], ledger=hybrid_buffer_bytes(layers,T,D) and the enumerate print loop. Show exact output:
+    Hybrid ledger at T=4096 (MiB):
+    Layer 1 SSM: state=0.125, KV=0.000
+    Layer 2 SSM: state=0.125, KV=0.000
+    Layer 3 Attention: state=0.000, KV=64.000
+    Layer 4 MLP: state=0.000, KV=0.000
+
+Use a small two-column state/KV table on the right. Keep Python code visible. Explain two SSM state buffers total 0.250 MiB, attention cache 64 MiB. The list describes a hypothetical stack; the code does not instantiate actual attention or MLP layers. No full-screen production diagram.
+
+# 20. SCENE 14 — SEQUENCE-LENGTH SWEEP AND FINAL ASSERTIONS (09:00–09:40)
+
+Highlight for length in [128,4096,16384], the ledger function call, both sum expressions and both assertions. Right panel terminal:
+    Hybrid sequence-length sweep (MiB):
+    T=128: state=0.250, KV=2.000, total=2.250
+    T=4096: state=0.250, KV=64.000, total=64.250
+    T=16384: state=0.250, KV=256.000, total=256.250
+    Hybrid buffer accounting: PASS
+    All checks passed.
+
+Use arrows to highlight unchanged state_total and growing kv_total. Explain the hybrid still has O(T) modeled persistent memory because of its attention layer. Briefly point back to the actual recurrent update: fixed A_diag/B_proj/C_proj in this toy versus input-dependent B, C and step size in selective SSMs such as Mamba. The Python loop is sequential in time; specialized associative scans can parallelize compatible recurrences for prefill/training. These are conceptual boundaries, not implemented or benchmarked features. Keep code visible; no separate theory slide. If time is short, reduce this context to one sentence.
+
+# 21. SCENE 15 — END INSIDE THE IDE (09:40–09:50)
+
+Keep the final assertions and print("All checks passed.") visible on the left, actual terminal on the right. No cinematic conclusion or separate title card.
+
+Suggested narration: “We executed scalar and vector recurrence, verified the effect of an early-token perturbation, and calculated separate recurrent and attention buffers. The recurrent state stays fixed in size, but the attention cache in a hybrid still grows. These checks validate the toy implementation and its memory arithmetic, not a production Mamba benchmark.”
+
+Small overlay: LLM ACADEMY — INSIDE THE CODE / Read it. Execute it. Understand it. Underlying source remains visible.
+
+# 22. STRICTLY FORBIDDEN VISUAL CONTENT
+
+No whiteboard replacement of the editor; no generic process_data programs; no invented file names or code; no full-screen state coils, attention towers, GPUs, diagrams, mathematical slides, charts or server rooms; no continuous-time derivation before code; no extended S4/Mamba history; no fabricated selective recurrence, latency, accuracy, throughput or GPU memory results. Avoid unreadable tiny code and rapid unrelated scene changes. No claims that constant state means unlimited lossless memory. No claim that attention guarantees perfect recall. No claim that the full forward method uses constant total memory. Every diagram is secondary and remains in the inspector.
+
+# 23. NARRATION STYLE
+
+Speak like a practical PyTorch engineer, not a lecturer. Use phrases such as “Notice h_current on this line”; “Watch the old state get multiplied by a”; “Now inspect the projected input”; “This slice selects one time step”; “Notice the broadcast”; “Stack creates the time axis”; “Let's execute the actual module”; “This assertion verifies the numerical result”; “Now compare the two memory buffers.” Explain the code AFTER showing it. Avoid motivational or dramatic narration, lengthy theory and claims beyond what the script verifies.
+
+# 24. FINAL QUALITY CONTROL — MANDATORY
+
+Check before completion:
+1. Actual source file visible from frame one, with correct imports and filename?
+2. Scalar recurrence traced through all three updates, not summarized?
+3. ToyVectorSSM constructor and the full forward loop shown?
+4. All three vector updates and output projection traced with correct values and shapes?
+5. Stack and final state distinguished from saved sequence outputs?
+6. Hybrid helper shown in actual source order?
+7. Real deterministic module instantiated and executed, including the shorter run?
+8. Actual assertions and 12/12-byte tensor result shown?
+9. Original contribution 0.50 distinguished from perturbation delta 0.25?
+10. All four retention values and theoretical comparison displayed?
+11. 2048 MiB / 4 MiB memory calculation accurately labeled as illustrative?
+12. Per-layer hybrid ledger and three sequence lengths shown?
+13. Toy LTI recurrence distinguished from selective Mamba; no fake implementation?
+14. Terminal results exactly match reference, with final All checks passed.?
+15. Video ends inside IDE, not on a lecture slide?
+16. At least 80% readable actual source code, preferably 90%+?
+
+If any check fails, prioritize the missing execution scene over visual creativity. If shortened, preserve all code sections and assertions; compress narration, not execution. Use the actual reference output, not predicted or invented terminal lines.
+
+# FINAL OVERRIDING INSTRUCTION
+
+The whole video must feel like one continuous programming session. The Python file is the primary visual; the execution inspector is secondary; conceptual diagrams are supplementary and confined to the inspector. A student should be able to open the same file and follow each statement in the video. Success is understanding how this specific program executes, not merely understanding SSM theory.
+
+CODE FIRST.
+EXECUTION SECOND.
+EXPLANATION THIRD.
+MINIMUM 80% ACTUAL CODE SCREEN TIME.
+PREFERRED 90% ACTUAL CODE SCREEN TIME.
+THIS IS A DEVELOPER CODE WALKTHROUGH, NOT AN ILLUSTRATED LECTURE.

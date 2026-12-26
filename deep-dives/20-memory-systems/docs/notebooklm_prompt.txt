@@ -1,0 +1,48 @@
+LLM ACADEMY — CW-20: Inside the Code: Engineering LLM Memory Systems in Python
+Developer Companion 20 — SQLite, TTL, Versioning and Deletion
+
+PRIMARY OBJECTIVE
+Create a practical code walkthrough in the style of CW-13__Mixture_of_Experts_in_PyTorch.mp4. Use CW20_NotebookLM_Source.md and cw20_memory_systems.py as the authoritative sources. If the original topic specification is also supplied, prioritize the executable source and the accuracy notes in the companion source. This is NOT a theoretical lecture. Start immediately with the imports and progress to the final assertion. Target 5–7 minutes, 16:9; allow more time if needed for readable complete coverage. Show actual code for at least 80% of the runtime (target 85–90%).
+
+MANDATORY VISUAL FORMAT
+Maintain a split screen: code on the left (about 60%), synchronized explanation, variable inspector, database rows, SQL filter, timeline or output on the right (about 40%). Alternate a clean light engineering whiteboard with handwritten arrows, underlines and highlights, and a dark professional IDE with syntax highlighting, scrolling and active lines. Both styles must show actual source code. Use readable monospace text and around 10–18 lines per view. Scroll top to bottom. Connect each highlighted statement to the resulting data. Use yellow for active code, green for eligible records and passed assertions, amber for expiry, grey for superseded versions, red for excluded/deleted records, ultraviolet #8E8EF0 and orchid #B685E0 as restrained brand accents. No unrelated stock footage, generic AI brains, tiny text or lengthy slides.
+
+TEACHING PATTERN
+Highlight code → explain the purpose and inputs → trace the operation → show the resulting data → verify it. Narrate like an engineer at an IDE: “Notice this line”, “Watch the record change”, “Here is the returned dictionary”. Do not claim to have run code in the video; render the verified output supplied in the source. Distinguish illustrative traces from actual printed output.
+
+SCENE 1 — IMPORTS (0:00–0:25)
+Start with import sqlite3, import time and from typing import List, Dict, Optional, Any. Arrow to SQLite operations, timestamps and type annotations respectively. Dict and Optional are used; List and Any are unused. Standard library only; no GPU, PyTorch, NumPy or API.
+
+SCENE 2 — CONSTRUCTOR (0:25–0:50)
+Scroll to ScopedMemoryManager and __init__. Highlight sqlite3.connect(db_path), row_factory = sqlite3.Row and _init_db(). Right panel: connection → named column access → table initialization. Explain :memory: is connection-local, not persistent across process restarts. The class demonstrates the application preference tier, not all six memory tiers.
+
+SCENE 3 — SCHEMA (0:50–1:25)
+Highlight CREATE TABLE in groups. Build the right-side table from the actual fields: record_id, tenant_id, user_id, pref_key, pref_value, version, is_active, created_at, expires_at, consent_granted. Explain owner scoping, versions, lifetime and consent. The write method hardcodes consent to 1; do not present a complete consent workflow. Keep schema visible and avoid tiny text.
+
+SCENE 4 — SET PREFERENCE (1:25–2:10)
+Scroll to set_preference. Map inputs to corp_alpha, alice_42, tone, concise, TTL 2,592,000 seconds. Highlight now and expires_at. 30 × 86,400 = 2,592,000. Trace SELECT with parameterized tenant/user/key/active predicates. First write: existing=None, version=1. Show INSERT creating row 1 and lastrowid returning 1. Then preview the correction branch: version 1 + 1 = 2, UPDATE marks row 1 inactive, INSERT creates row 2. Show both rows, not deletion of the old version. Label the correction as a preview, reset the inspector for main execution.
+
+SCENE 5 — RETRIEVAL (2:10–2:55)
+Scroll to get_active_preferences. Explain current_time override. Highlight actual predicates individually: matching tenant AND user AND is_active=1 AND consent_granted=1 AND expires_at >= now. Right panel: example rows passing or failing these conditions; label as illustrations, not additional original tests. Highlight fetchall and dictionary comprehension. Show {"tone": "concise"}. A context builder could consume this dictionary; none is implemented here.
+
+SCENE 6 — DELETION METHOD (2:55–3:20)
+Show delete_user_data and DELETE WHERE tenant_id = ? AND user_id = ?. Illustrate removing matching rows and returning rowcount. Compare expiry (excluded, still stored), supersession (inactive, still stored) and deletion (rows removed). No cryptographic erasure or regulatory compliance claim.
+
+SCENE 7 — MAIN AND TTL TEST (3:20–4:25)
+Scroll to __main__, initialize empty database. Show t_zero=100000, day_in_seconds=86400, ttl_30_days=2592000. First write returns record 1. The test fixture overwrites created_at=100000 and expires_at=2692000. Draw the timeline. Day 15: 100000+15×86400=1396000 <=2692000, dictionary {"tone":"concise"}, assertion PASS. Day 30: equality passes (illustrative boundary, not a separate original assertion). Day 31: 100000+31×86400=2778400 >2692000, dictionary {}, assertion PASS. Expired row stays stored with is_active=1; only retrieval excludes it. Show exact first terminal line.
+
+SCENE 8 — CORRECTION TEST (4:25–5:10)
+Highlight set_preference(...,"tone","detailed",...). Existing row is found by is_active=1 even though its test expiry is past. Version 1 becomes inactive; row 2 version 2 active. New timestamps use actual wall-clock time, not simulated Day 31. Show prefs_updated={"tone":"detailed"} and assertion PASS. Keep both rows visible. Display exact second terminal line.
+
+SCENE 9 — DELETION AND TERMINAL (5:10–5:50)
+Highlight deleted_rows=manager.delete_user_data(...), assert deleted_rows==2 and assert len(...)==0. Both matching rows disappear; dictionary {} and length 0. Show original output verbatim, including its label:
+TTL Validation Passed: Record active at Day 15, excluded at Day 31.
+Versioning Invariant Passed: Version 1 superseded; Version 2 active.
+GDPR Deletion Passed: User records purged completely.
+Clarify that the last print label only demonstrates logical SQLite row deletion, not GDPR compliance or deletion from backups, logs or model weights.
+
+SCENE 10 — QUICK RECAP (5:50–6:10)
+Keep final code and output visible. Right panel: preference store (Tier 6) → scoped retrieval → possible context builder → prompt (Tier 2). Weights remain unchanged in ordinary inference; KV cache and recurrent state are separate runtime memory; session history is separate. Optional brief formula overlay: conventional KV bytes = 2×B×T×L×H_kv×D×bytes per element; application record storage depends on retention, not that formula. Some serving systems retain reusable prefix caches. End: Specify memory type, owner, lifetime, access, correction and deletion before storing anything.
+
+ACCURACY AND QUALITY GATE
+Use the exact source implementation, not pseudocode or invented methods. No fabricated benchmarks, extra tests or GPU operations. The original implements preference storage, TTL, scoped filtering, versioning, consent filtering and logical deletion, with three printed validation outcomes. It does not implement a session history database, real prompt assembly, semantic retrieval, cache eviction, thread safety, complete consent handling, cryptographic deletion or an isolation test suite. The supplementary test file, if supplied, is an optional student exercise and must not be merged into this walkthrough. Show the actual code during all explanations. Keep intro and recap short. Render the code. Explain the code. Trace the data. Show the results. Verify the output.

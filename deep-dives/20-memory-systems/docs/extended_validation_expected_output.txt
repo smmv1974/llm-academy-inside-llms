@@ -1,0 +1,3 @@
+PASS: Tenant/user scoping, correction and scoped deletion.
+PASS: Inclusive TTL boundary, expired-row retention and consent predicate.
+PASS: File-backed reopen, simulated cache independence and framework correction.

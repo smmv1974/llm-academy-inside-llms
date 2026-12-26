@@ -1,0 +1,12 @@
+Canonical Context Budget Verification:
+  Total Capacity: 4096 tokens
+  Output Reserve: 512 tokens
+  Prompt Tokens: 3584 tokens
+  Total Accounted: 4096 tokens
+  Remaining Free: 0 tokens
+Canonical Budget Arithmetic Verified: 4096 tokens balanced with 2400 evidence tokens.
+
+Oversized Context Packing Outcome:
+  Accepted Blocks: ['system_instructions', 'user_question', 'template_overhead', 'large_evidence']
+  Dropped Blocks: ['chat_history']
+Priority Packing Safety Invariant Verified: Mandatory instructions never dropped.

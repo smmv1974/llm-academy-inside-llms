@@ -1,0 +1,9 @@
+Total, frozen, trainable: (96, 64, 32)
+Step 0: base grad=None; A norm=0.000000; B norm=0.490540
+Step 1: base grad=None; A norm=0.035390; B norm=0.418368
+Merge max absolute error: 0.00000012
+Full: trainable=64, train MSE=0.000000, test MSE=0.000000, AdamW moment bytes=512
+LoRA r=2: trainable=32, train MSE=0.203106, test MSE=0.197611, AdamW moment bytes=256
+LoRA r=8: trainable=128, train MSE=0.000000, test MSE=0.000000, AdamW moment bytes=1024
+Teacher soft targets: [[0.6652409434318542, 0.2447284758090973, 0.09003057330846786]]
+CE=0.604131, scaled KL=0.431033, blended loss=0.517582

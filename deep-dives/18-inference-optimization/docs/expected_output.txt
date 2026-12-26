@@ -1,0 +1,41 @@
+
+=== 1. WEIGHT STORAGE ===
+FP16: 2.000 GB
+INT8: 1.000 GB
+INT4: 0.500 GB
+INT4 scales: 15.625 MB
+INT4 payload + scales: 0.515625 GB
+
+=== 2. INT8 QUANTIZATION ===
+Scale: 0.007874
+INT8: [-127, -64, 0, 64, 127]
+Reconstructed: [-1.0, -0.503937, 0.0, 0.503937, 1.0]
+Toy mean absolute error: 0.001575
+Payload bytes: 20 -> 5 (metadata excluded)
+1M weights mean absolute error: 0.0095
+
+=== 3. GREEDY SPECULATION ===
+Draft: ['A', 'B', 'C']; target: ['A', 'B', 'D']
+Emitted: ['A', 'B', 'D']; count: 3
+Accepted draft tokens: 2/3; replacement: D
+All match + bonus: (['A', 'B', 'C', 'E'], 4)
+First mismatch: (['X'], 1)
+
+=== 4. TENSOR PARALLELISM ===
+Rank 0 partial: [[1.0, 2.0]]
+Rank 1 partial: [[6.0, 8.0]]
+Sum: [[7.0, 10.0]]; baseline: [[7.0, 10.0]]
+B=1: 8,192 B/rank/collective; 16,384 B/rank/layer/decode step
+B=32: 262,144 B/rank/collective; 524,288 B/rank/layer/decode step
+
+=== 5. BENCHMARK DESIGN ===
+Illustrative timing ratio (120/80 ms): 1.50x
+Precision | B | Peak VRAM | TTFT | Decode tok/s | Accuracy | Status
+     FP16 |  1 | N/A | N/A | N/A | N/A | UNRUN
+     FP16 | 32 | N/A | N/A | N/A | N/A | UNRUN
+     INT8 |  1 | N/A | N/A | N/A | N/A | UNRUN
+     INT8 | 32 | N/A | N/A | N/A | N/A | UNRUN
+     INT4 |  1 | N/A | N/A | N/A | N/A | UNRUN
+     INT4 | 32 | N/A | N/A | N/A | N/A | UNRUN
+
+ALL LAB CHECKS PASSED (CPU toy tests; GPU benchmarks UNRUN).

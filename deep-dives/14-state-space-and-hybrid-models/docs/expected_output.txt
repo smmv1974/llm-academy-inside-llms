@@ -1,0 +1,29 @@
+Recurrence States: [2.0, 5.0, 8.5]
+Canonical Source Math Verified: [2.0, 5.0, 8.5]
+Vector input / output / final state shapes: (1, 3, 2) (1, 3, 2) (1, 3)
+Vector outputs: [[[4.0, 2.0], [11.0, 7.0], [19.5, 13.5]]]
+Final vector state: [[8.5, 2.5, 11.0]]
+State tensor bytes at T=1 / T=3: 12 12
+Vector recurrence and fixed state shape: PASS
+Perturbation Delta in h_3: 0.2500 (Theoretical: 0.25)
+Exponential Decay Arithmetic Verified: Delta = 0.25
+Retention sweep (T=50, first-token perturbation=1):
+a=0.10 measured=1.000000e-49 theory=1.000000e-49
+a=0.50 measured=1.776357e-15 theory=1.776357e-15
+a=0.90 measured=5.726417e-03 theory=5.726417e-03
+a=0.99 measured=6.111172e-01 theory=6.111172e-01
+Retention sweep: PASS
+Memory for T=4096: Attention KV Cache = 2048.0 MiB, SSM State = 4.0 MiB
+SSM / KV buffer ratio: 0.1953%
+Memory Advantage Verified: SSM state consumes <1% of KV cache at T=4096.
+Hybrid ledger at T=4096 (MiB):
+Layer 1 SSM: state=0.125, KV=0.000
+Layer 2 SSM: state=0.125, KV=0.000
+Layer 3 Attention: state=0.000, KV=64.000
+Layer 4 MLP: state=0.000, KV=0.000
+Hybrid sequence-length sweep (MiB):
+T=128: state=0.250, KV=2.000, total=2.250
+T=4096: state=0.250, KV=64.000, total=64.250
+T=16384: state=0.250, KV=256.000, total=256.250
+Hybrid buffer accounting: PASS
+All checks passed.

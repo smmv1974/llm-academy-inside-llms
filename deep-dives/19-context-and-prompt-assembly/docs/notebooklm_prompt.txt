@@ -1,0 +1,67 @@
+# LLM ACADEMY — INSIDE THE CODE
+## CW-19: Context Engineering — Building a Token-Aware Prompt Packer in Python
+
+Create an 8–11 minute (ideal 10 minutes), 16:9 widescreen technical CODE WALKTHROUGH using the supplied CW-19 source brief, exact Python file and verified terminal output. This is the developer companion to Deep Dive 19, not a repeat of the theoretical lecture.
+
+## 1. NON-NEGOTIABLE VIDEO STYLE
+
+Make this feel like a senior Python engineer walking a student through a real source file inside VS Code. Start at the top of `cw19_context_and_prompt_assembly.py` and scroll down in original source order. Keep real, readable Python on screen for at least 80% of the entire video; aim for 90%. This is the primary success criterion. For a 10-minute video, aim for nine minutes of visible code. Code may remain visible during terminal demonstrations and the conclusion. Do not spend minutes on conceptual slides, cinematic introductions, talking avatars, generic AI animations, or architecture-only explanations.
+
+Use a persistent split screen:
+- LEFT 60%: actual source code in a dark IDE with line numbers, Python syntax highlighting, indentation, a visible filename, and a highlighted active statement. Show 8–15 readable lines at once; scroll smoothly and retain nearby lines for context. Do not invent, paraphrase, rearrange or rewrite code.
+- RIGHT 40%: synchronized explanations, variable values, budget bars, priority queues (visual ordered lists, not a heap implementation), accepted/dropped lists, and actual terminal output. Use arrows from the active source line to the affected variable or output. Show one small visual at a time; do not cover code with overlays.
+- During execution, retain the editor on the left and show actual captured terminal text on the right (or in an IDE terminal). Label any explanatory variable trace as a trace, not literal stdout.
+
+Use a high-contrast dark editor, off-white text, ultraviolet #BB64F2 for mandatory blocks, orchid #E996D5 for optional blocks, grey/white for reserved output, green for accepted/pass and amber/red for dropped/error. Use a legible monospace font, large enough for a 1080p recording viewed on a laptop. No unnecessary cinematic camera motion. Brief LLM ACADEMY — INSIDE THE CODE title only. Explain as though the audience can follow along in its own editor.
+
+## 2. TEACHING METHOD
+
+For every meaningful code block use this exact loop: highlight the source line → explain what it does and why → show current inputs/variable state → follow the execution path → reveal the resulting state or verified output. Narrate causally, not by reading every line aloud. Define unfamiliar Python constructs in one sentence. Keep a continuous running budget so the viewer never loses the state. Do not leave the code to explain a concept that can be annotated beside it.
+
+## 3. TIMED WALKTHROUGH (10-MINUTE TARGET)
+
+00:00–00:20 — Open the file immediately. Ask: “What happens when your system rules, retrieved documents and chat history cannot all fit into the context window?” Briefly show 4096 shared tokens and a locked 512-token generation reserve beside the actual source. Promise to build and execute the packer, not to explain transformer attention from scratch.
+
+00:20–01:00 — Imports and Priority enum. Highlight `dataclass`, `field`, `IntEnum`, `List`, `Dict`, `Optional`, `Callable`. State that `field` is imported but unused; no PyTorch, NumPy or model download. Scroll to `Priority`. On the right map MANDATORY=1, HIGH=2, MEDIUM=3, LOW=4. Lower numerical value means higher priority. Explain that system rules and user query are mandatory, evidence can be high, chat history medium, older background low. Output reserve is a numeric reservation, not a ContextBlock in this implementation. Do not depict a heap or priority-queue library.
+
+01:00–01:45 — `ContextBlock` dataclass. Highlight each actual field: name, content, priority, source_id, token_count. Draw one concrete block on the right: retrieved_evidence / Docs chunk A... / HIGH / DOC_001 / 2400. Explain optional provenance and why keeping source identifiers is useful for auditing. The 2400 count is explicitly assigned to a toy placeholder, not measured from its text. Source IDs are metadata, not automatic citations or authorization checks.
+
+01:45–02:35 — `PriorityContextPacker.__init__` and `_mock_tokenizer`. Trace total_capacity=4096, output_reserve=512, prompt_capacity=3584. Animate a 4096-token horizontal bar with 512 reserved outside the prompt budget. Follow the conditional tokenizer callback selection and empty blocks list. Highlight `len(text.split())` and label it “whitespace mock, NOT a BPE tokenizer.” Explain that real chat serialization and exact model-token counting are not implemented here; the template overhead is a supplied fixture count. Do not introduce a fictional tokenizer API.
+
+02:35–03:20 — `add_block()`. Highlight the explicit_tokens conditional, then append the real ContextBlock fields. Trace explicit_tokens=2400 to token_count=2400, source_id=DOC_001 to the stored record. Contrast with a simple illustrative fallback: “hello world” → 2 whitespace units. Explain the difference between fixture counts and actual model tokens. Keep the original code visible throughout.
+
+03:20–04:30 — `pack()` part 1: split and sort. Highlight the two list comprehensions, optional sort key and mandatory sum. Use the canonical fixture, showing mandatory system_instructions=300, user_question=200, template_overhead=84 (total 584). Optional order becomes retrieved_evidence=2400, chat_history=600, even though history was added first. Draw arrows from sort to the reordered list. Highlight `if mandatory_tokens > self.prompt_capacity` and `raise ValueError`. Explain that the code refuses a mandatory overflow rather than silently dropping rules. Show `remaining_budget = 3584 - 584 = 3000`, accepted list seeded with mandatory blocks and dropped list empty. Note that equality is allowed by the strict greater-than comparison.
+
+04:30–05:40 — `pack()` part 2: optional admission loop and return. Follow `for block in optional_blocks`, `if block.token_count <= remaining_budget`, append and subtract. Canonical trace: 3000 → 600 after accepting 2400 evidence → 0 after accepting 600 history. Show that a block either fits as a whole or is dropped; no splitting, summarizing or backtracking. Highlight `total_prompt_tokens`, `total_system_tokens` and the actual returned dictionary fields. Explain the returned lists, reserve, total and unused capacity. `total_system_tokens` means prompt plus reserved capacity, not actual generated tokens. The accepted order is an accounting/admission order, not a production chat-role serialization order.
+
+05:40–07:00 — Verification suite, canonical 4096-token fixture. Scroll to `if __name__ == '__main__':`, initialize packer, then show each real add_block call in sequence. Keep the canonical arithmetic on the right: 4096 - (512 + 300 + 600 + 200 + 84) = 2400 evidence; 300 + 200 + 84 + 2400 + 600 = 3584 prompt; 3584 + 512 = 4096 accounted. Execute or replay the verified terminal output exactly. Highlight the three assertions and show each passing. Do not claim the placeholder strings are literally thousands of tokenizer tokens.
+
+07:00–08:35 — Oversized fixture: the decisive debugging scene. Scroll to the second packer. Evidence is now 3000, history still 600. Requested prompt allocation = 4184; including reserve = 4696; overflow = 600. Trace mandatory 584, available optional budget 3000. HIGH evidence 3000 fits exactly; MEDIUM history 600 does not fit and enters dropped_blocks. Show the comparison side by side on the RIGHT while actual code stays on the LEFT. As a clearly labeled conceptual comparison, naive left-truncation of the fixture insertion-order token spans removes 600 leading units (300 system + 200 question + 84 template + 16 history). The main script does not execute naive truncation. Do not represent it as an actual function or console output. Replay the actual accepted/dropped lists from the terminal and highlight both assertions. Core insight: priority policy preserves mandatory blocks, whereas blindly keeping the suffix can discard them. It does not guarantee safe model behavior or semantic recall.
+
+08:35–09:25 — Engineering limits with relevant code still visible. Point at `_mock_tokenizer`, `add_block` and `pack` (briefly revisit using editor scroll). Explain why count(A)+count(B) need not equal count(A+B) after BPE merges, why real implementations must serialize then count with the target tokenizer, and why provider input/output limits may differ. Use an abstract boundary merge A+B, not tokenizer-specific numeric claims. Briefly show a qualitative “Lost in the Middle” U-shaped recall curve labeled illustrative/model-dependent, not measured by this program; no exact accuracy numbers. Mention priority selection is different from final evidence placement; this script does not implement either a model retrieval benchmark or a final role-aware serializer. Dense attention compute is not made linear by FlashAttention; avoid unsupported latency figures.
+
+09:25–10:00 — Final recap, editor and terminal still visible. Show the verified run summary: 4096 total; 3584 prompt; 512 reserved; canonical remaining 0; oversized chat_history dropped; system and user preserved. State three rules: reserve output first; protect mandatory content and track provenance; validate the fully serialized prompt with the real tokenizer in production. Context is not durable memory. One short bridge to Deep Dive 20, LLM memory. End on the code and terminal, not a long title animation.
+
+## 4. EXACT TERMINAL OUTPUT — DO NOT MODIFY
+
+Canonical Context Budget Verification:
+  Total Capacity: 4096 tokens
+  Output Reserve: 512 tokens
+  Prompt Tokens: 3584 tokens
+  Total Accounted: 4096 tokens
+  Remaining Free: 0 tokens
+Canonical Budget Arithmetic Verified: 4096 tokens balanced with 2400 evidence tokens.
+
+Oversized Context Packing Outcome:
+  Accepted Blocks: ['system_instructions', 'user_question', 'template_overhead', 'large_evidence']
+  Dropped Blocks: ['chat_history']
+Priority Packing Safety Invariant Verified: Mandatory instructions never dropped.
+
+## 5. STRICT ACCURACY AND PRODUCTION RULES
+
+- Use the exact supplied Python source as the only code authority. If the theoretical source conflicts with the code, follow the executed code for this walkthrough.
+- Never show a 6000-token fixture, 3500-token evidence input, a 2400-token trimmed block in the oversized case, or a fabricated BPE/needle benchmark. The actual oversized fixture accounts for 4696 tokens including reserve before packing.
+- Do not imply a real model runs, an API is called, the final chat prompt is serialized, or real tokenization is performed. Do not invent print statements, tensor shapes, latency results, retrieval percentages, or exception output for the main run.
+- Do not claim the code evicts an already accepted block; it processes sorted optional blocks and rejects those that do not fit. The mandatory failure path is explicit but is not exercised by the main verification suite.
+- Keep explanation panels short and synchronized. Never replace code with dense text slides. Prioritize the enum, data model, budget arithmetic, split/sort/fit loop, and both verification cases if runtime is constrained.
+- The final video must feel like an actual IDE-based live-coding/debugging session, not a lecture with occasional code screenshots. The viewer should be able to reproduce the run using only Python 3 and the supplied file.

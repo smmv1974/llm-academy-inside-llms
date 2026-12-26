@@ -1,0 +1,38 @@
+Full mask (1 = allowed):
+tensor([[1, 0, 0, 0, 0, 0, 0, 0],
+        [1, 1, 0, 0, 0, 0, 0, 0],
+        [1, 1, 1, 0, 0, 0, 0, 0],
+        [1, 1, 1, 1, 0, 0, 0, 0],
+        [1, 1, 1, 1, 1, 0, 0, 0],
+        [1, 1, 1, 1, 1, 1, 0, 0],
+        [1, 1, 1, 1, 1, 1, 1, 0],
+        [1, 1, 1, 1, 1, 1, 1, 1]], dtype=torch.int32)
+Window mask (1 = allowed):
+tensor([[1, 0, 0, 0, 0, 0, 0, 0],
+        [1, 1, 0, 0, 0, 0, 0, 0],
+        [1, 1, 1, 0, 0, 0, 0, 0],
+        [0, 1, 1, 1, 0, 0, 0, 0],
+        [0, 0, 1, 1, 1, 0, 0, 0],
+        [0, 0, 0, 1, 1, 1, 0, 0],
+        [0, 0, 0, 0, 1, 1, 1, 0],
+        [0, 0, 0, 0, 0, 1, 1, 1]], dtype=torch.int32)
+Full Causal Pairs (T=8): 36 (Theoretical: 36)
+Sliding Window Pairs (T=8, w=3): 21 (Theoretical: 21)
+Mask Pair Arithmetic Verified Successfully: 36 vs 21 pairs.
+Visual features: [2, 16, 768]
+Projected vision: [2, 16, 1024]
+Text embeddings: [2, 24, 1024]
+Combined Multimodal Tensor Shape: [2, 40, 1024]
+Multimodal Concatenation Verified: 16 visual + 24 text -> 40 total positions.
+
+T     w     full      local      grid%    causal%
+   8    64        36        36    56.25    100.00
+  64    64      2080      2080    50.78    100.00
+ 512    64    131328     30752    11.73     23.42
+4096    64   8390656    260128     1.55      3.10
+Dense scores: [1, 1, 4096, 4096], 64.00 MiB
+Masked scores: [1, 1, 4096, 4096], 64.00 MiB
+SDPA output: [1, 1, 8, 32]; reference comparison: PASS
+Dense score entries: 576 -> 1600 (2.78x)
+Causal pairs: 300 -> 820 (2.73x)
+All checks passed.

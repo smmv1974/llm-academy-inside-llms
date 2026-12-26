@@ -1,0 +1,32 @@
+Combined Output: [1.399999976158142, 1.2000000476837158]
+Canonical Source Math Verified: [1.40, 1.20]
+Stored Expert Params: 4000, Active Expert Params: 2000
+Parameter Accounting Verified: 4P Stored vs 2P Active
+Assignment Histogram: [6, 2, 0, 0]
+Load Imbalance Scenario [6, 2, 0, 0] Verified Successfully.
+
+Balanced routing:
+First token logits: [3.0, 2.0, 0.0, -1.0]
+First token expert IDs: [0, 1]
+First token weights: [0.7311, 0.2689]
+Input / logits / output shapes: (8, 8) (8, 4) (8, 8)
+Expert counts: [4, 4, 4, 4]
+Assignments: 16
+Sparse vs dense reference: PASS
+Unscaled auxiliary loss: 1.0000
+
+Skewed routing:
+First token logits: [3.0, 2.0, 0.0, -1.0]
+First token expert IDs: [0, 1]
+First token weights: [0.7311, 0.2689]
+Input / logits / output shapes: (8, 8) (8, 4) (8, 8)
+Expert counts: [8, 8, 0, 0]
+Assignments: 16
+Sparse vs dense reference: PASS
+Unscaled auxiliary loss: 1.9051
+
+Capacity per expert: 4
+Skewed overflow assignments: [4, 4, 0, 0]
+Total potential overflow: 8
+Actual expert params stored / active per token: 1024 512
+All checks passed.

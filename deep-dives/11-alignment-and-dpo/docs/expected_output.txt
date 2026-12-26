@@ -1,0 +1,10 @@
+Calculated DPO Loss: 0.3133
+DPO Mathematical Invariant Verified Successfully.
+Gradient on chosen parameter: -0.1888 (Correctly pushes chosen likelihood up)
+Margin   Loss     Gradient
+-2.0     1.3133   -0.3655
++0.0     0.6931   -0.2500
++2.0     0.3133   -0.1345
+Response tokens: 2
+Sequence log-probability: -2.7726
+Response-only SFT loss: 1.3863

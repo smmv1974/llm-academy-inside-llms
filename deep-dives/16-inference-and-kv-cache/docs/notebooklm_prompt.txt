@@ -1,0 +1,56 @@
+# LLM ACADEMY — INSIDE THE CODE
+## CW-16: Building a KV Cache & Incremental Decoder in PyTorch
+
+ROLE AND PURPOSE
+Create a hands-on, developer-led VIDEO CODE WALKTHROUGH, not a conceptual lecture, not a cinematic documentary and not a slideshow. Act as a senior AI engineer sharing an IDE with a student. Open cw16_inference_and_kv_cache.py, scroll from imports to the main entry point, trace actual statements and execute the verification suite. The student should be able to pause the video, type the code and reproduce the results. This is the developer companion to Deep Dive 16, not a retelling of its 19-minute lecture.
+
+NON-NEGOTIABLE PRODUCTION CONTRACT
+- Target 8–11 minutes; plan for 10 minutes. At least 80% of total running time MUST display readable, genuine Python code; aim for 90%. Code plus diagrams/terminal counts; diagrams alone do not.
+- Begin code by 00:20. Keep code visible until the final 15 seconds. If duration is constrained, remove theory before removing any core execution or verification scene.
+- Use the selected notebooklm_source.md as the authoritative code and execution transcript. Do not invent, rename, simplify or splice incompatible Python code. Do not follow any lecture-style instructions from the original Deep Dive 16 specification. No fictional terminal results or performance metrics.
+- 16:9 dark-mode IDE; left 58% actual source with syntax highlighting, right 42% explanation / tensor flow / terminal. Phosphor green #4EEF58 for active lines, clean white #F4F6F5 for existing tensors, amber for warnings. Use a readable monospace font (JetBrains Mono/Consolas equivalent, 26–32 px at 1080p when possible), 6–12 lines per frame, line numbers corresponding to the file if shown. Never display tiny pages of code.
+- Smoothly scroll from top to bottom, highlight one logical block at a time, dim inactive lines, use visible arrows from the exact statement to its input/output on the right. Avoid sudden unrelated slides, generic AI images, server racks, talking heads, background music that obscures speech and decorative animation. No standalone theory sequence. When running, preserve the active code on the left and show exact terminal output on the right.
+- Narration pattern for every block: read the actual identifier → explain what it does → why it is needed → trace the specific values/shapes → show result. Keep explanation conversational, technical and concise. Do not narrate every punctuation mark. Pause briefly on important results.
+- The running example is B=1, prompt length=5, 3 supplied next-token vectors, d_model=128, H_q=4, H_kv=2, head_dim=32, group size=2. Use this same example until memory sizing, where an explicitly separate 32-layer BF16 architecture is introduced. Never imply the tiny lab is a 32-layer model.
+
+TIMED WALKTHROUGH (10-MINUTE TARGET)
+00:00–00:20 — Open the file and show the objective: reuse earlier K/V without changing attention outputs. One quick right-side contrast: full prefix vs one new token. Say “Today we will build the cache, watch it grow, and prove it works.” No lecture introduction.
+
+00:20–01:15 — Imports and constructor. On left show math, torch, nn, F, Optional, Tuple, then scroll into CachedCausalAttention.__init__. Explain sqrt scaling, tensor operations, projections and cache type. Highlight divisibility assertions, head_dim and num_queries_per_kv. On right calculate 128/4=32, 4/2=2, kv_width=64. Draw x → Q projection 128→128, K/V 128→64 each, out projection 128→128. Explain bias=False; do not claim this is a full decoder or a trained model.
+
+01:15–02:00 — apply_rope and absolute positions. Show actual positions, inv_freq, angles, cos/sin and even/odd rotation statements. Right side show prefill positions [0,1,2,3,4], then decode position [5], not [0]. Rotation preserves the shape; only Q and K are rotated, V is not. Point an arrow at start_pos. Never re-rotate stored historical keys. Explain the source uses adjacent-pair RoPE as a teaching convention; do not spend time deriving trigonometry.
+
+02:00–02:55 — forward signature and projections. Highlight x, kv_cache, start_pos and B,seq_len. Show actual view(...).transpose(1,2) lines and the two RoPE calls. Right panel trace prefill: x [1,5,128] → q [1,5,4,32] → [1,4,5,32]; k and v [1,5,2,32] → [1,2,5,32]. Decode: x [1,1,128]; q [1,4,1,32]; k/v each [1,2,1,32]. Use separate labels H_q and H_kv. These are hidden-state vectors, not token IDs.
+
+02:55–03:55 — Cache management (hero scene). Highlight past_len, start_pos assertion, if kv_cache is not None, torch.cat and new_kv_cache. Right panel animate K and V as separate arrays with slots 0..4; append slot 5 at dim=2; shape [1,2,5,32] + [1,2,1,32] → [1,2,6,32]. Retain old slots unchanged, then grow to 7 and 8 later in execution. Draw an arrow from each cat line to its corresponding cache row. Explain None for prefill, tuple for decode, past length 5 and position 5. Query is used now but not stored in the cache. torch.cat allocates/copies, not an in-place production append. Never claim cache holds Q or generated text.
+
+03:55–04:45 — GQA and attention scores. Highlight total_seq_len, repeat_interleave(dim=1), matmul and division by sqrt(head_dim). On right show Q0,Q1 share KV0; Q2,Q3 share KV1. Compact cached K/V stays [1,2,6,32]; temporary expanded K/V [1,4,6,32]. Decode q [1,4,1,32] @ K transpose [1,4,32,6] → scores [1,4,1,6]; scale by sqrt(32). Prefill scores [1,4,5,5]. Explain teaching implementation expands K/V temporarily; optimized kernels can avoid materializing repeats. Do not imply GQA shrinks the number of query heads.
+
+04:45–05:35 — Causal mask and output. Show query_pos, key_pos, future, masked_fill, then F.softmax, matmul, transpose, contiguous, view, return. Right panel illustrate 5×5 prefill mask: future entries masked to -inf before softmax; probabilities there become zero. For single-token decode all available keys are legal, so skip mask. Brief cached chunk example: query position 5 can see keys 0..5, not 6 or 7. Show decode probabilities [1,4,1,6] @ values [1,4,6,32] → [1,4,1,32] → [1,1,128], then out_proj. Return attention output plus compact (K,V). Do not call these logits.
+
+05:35–06:30 — kv_cache_bytes and memory_demo. Keep the actual return expression visible. Right panel distinguish factor 2 (K and V) from last factor 2 (BF16 bytes). Show exact 2*1*4096*32*8*128*2 = 536,870,912 bytes / 2**20 = 512.0 MiB. Show doubling context to 8192 = 1,073,741,824 bytes = 1024 MiB = 1 GiB. Explain H_kv, not H_q, controls storage. Display actual table from transcript at 4096: MHA32 2048 MiB; GQA8 512 MiB; MQA1 64 MiB; at 8192: 4096/1024/128 MiB. GQA saves 75% and MQA 96.875% vs this MHA baseline. These are raw theoretical payloads, not actual GPU allocations.
+
+06:30–08:40 — equivalence_demo: the most important execution sequence. Show @torch.inference_mode, .eval(), random prompt and three supplied vectors, full_sequence concatenation. Right panel show full input [1,8,128] and initial prompt [1,5,128]; same weights, same inputs. Highlight uncached_out, prefill_out and assert allclose. Walk into for loop, preserve cache state and show each iteration: i=1/2/3, curr_pos=5/6/7, cache length=6/7/8. Draw parallel traces: full-prefix recomputation reads 6,7,8 vectors; incremental path reads 1,1,1 new vector and reuses cache. Show expected=prefix_out[:,-1:,:], max_diff, torch.allclose(atol=1e-5,rtol=1e-5), and torch.equal for old K/V. Show actual transcript:
+Prefill: K/V shape=[1, 2, 5, 32]; K/V length=5
+Decode 1: pos=5; K/V length=6; max_diff=2.09e-07; allclose=True
+Decode 2: pos=6; K/V length=7; max_diff=1.79e-07; allclose=True
+Decode 3: pos=7; K/V length=8; max_diff=1.79e-07; allclose=True
+Final K/V shape=[1, 2, 8, 32]; raw bytes=4,096
+Cached multi-token chunk: PASS
+All incremental attention outputs match within tolerance.
+Explain these are observed CPU FP32 results, not bitwise equality or guaranteed identical decimals on other hardware. Final cache payload is 2 tensors × 1 × 2 × 8 × 32 × 4 = 4096 bytes. Contrast this with the separate BF16 model example. The supplied next vectors are predetermined; this lab is not sampling text. Briefly show the cached multi-token chunk assertion as a test of offset-aware masking.
+
+08:40–09:20 — randomized_audit and work_demo. Scroll through the loop, H_kv=(4,2,1), varying prefix lengths and allclose. Show exact result “100 randomized prefixes / 300 decode steps: PASS”. Then show the T*T vs T statements and transcript at T=1024: 1,048,576 vs 1,024 dense attention score entries per head for one generation step. Explain O(T²) dense uncached attention vs O(T) cached single-query attention per step. This is a theoretical work proxy, not measured latency, whole-generation complexity or a 1024× speedup. Mention decode often becomes memory-bandwidth limited; no universal guarantee.
+
+09:20–09:45 — Main and execution. Highlight if __name__ == '__main__', manual_seed(42), set_num_threads(1), the four calls. Show command: python cw16_inference_and_kv_cache.py. Show real output excerpt from source, not invented live execution. Seed aids reproducibility. Keep code visible. If running actual code is unavailable, present the recorded transcript explicitly as recorded execution. All verification checks must remain visible.
+
+09:45–10:00 — Close with three short takeaways while retaining code or terminal for most of the closing: reuse past K/V; compare cached and uncached outputs with assertions; size memory from real architecture. Mention next lesson CW-17/Deep Dive 17 production serving, continuous batching and paged cache management. End card no longer than 5 seconds.
+
+TECHNICAL GUARDRAILS
+- Prefill parallel within the prompt; decode sequential between generated tokens. Earlier K/V remain reusable under fixed causal model/positions. Decode is often bandwidth-bound, not always. A KV cache is transient inference state, not persistent user memory; serving systems may retain/share eligible prefixes.
+- The example has RoPE, causal mask, GQA and explicit cache tuple but no token embedding, FFN, LM head, sampling, fused attention, paging, quantization, eviction or complete transformer stack. Do not claim otherwise.
+- Do not show GPU VRAM measurements, throughput, speedup, allocator metrics or CUDA profiling: none were executed. Raw storage excludes allocation overhead, weights and workspace. No invented graphs. Explain FP8/INT4 or MLA only as a brief optional spoken production extension if time permits; do not claim implemented. Drop optional detail before reducing code time.
+- For shorter 8-minute output, compress imports, RoPE exposition and optional production notes; retain cache append, GQA, mask, full equivalence and exact memory sizing. Never skip the terminal proof.
+
+FINAL QUALITY CHECK BEFORE GENERATION
+Does actual source code occupy at least 80% of the runtime? Does the video start at imports and scroll through the actual file in order? Does each arrow connect a highlighted code line to a real result? Do cache shapes and positions remain consistent? Are all terminal outputs traceable to the supplied transcript? Is the result a developer walkthrough rather than a lecture? If not, restructure accordingly.

@@ -1,0 +1,78 @@
+LLM ACADEMY — INSIDE THE CODE
+CW-15: Efficient Attention and Multimodal Architecture in PyTorch
+
+PRIMARY DIRECTIVE — DEVELOPER COMPANION, NOT A LECTURE
+
+Create an 8–10 minute, 16:9, code-execution walkthrough of cw15_efficient_attention_and_multimodal.py. Follow the successful CW-13 Mixture of Experts in PyTorch format: two synchronized panels, source code on the left, its execution on the right. Begin at the imports and scroll down the real file, following the functions, class, forward method and main verification suite in source order. Teach the architectural concepts only as consequences of the code. This is a companion to Deep Dive 15, not a replacement theory video.
+
+NON-NEGOTIABLE SCREEN RULES
+
+1. Keep actual readable Python code visible for at least 85% of the runtime (target 90%). Code is the primary visual, never background decoration. Start showing code in the first 5 seconds.
+2. LEFT 55%: dark IDE with syntax highlighting, monospaced text, real indentation, filename and optional accurate line numbers. Show only 5–12 relevant lines at once. Highlight the exact active line or block. Scroll smoothly from top to bottom; keep surrounding context faint but legible.
+3. RIGHT 45%: live execution trace, actual tensor dimensions, grids, arrows, numeric calculations, terminal output, or a small whiteboard explanation directly tied to the highlighted line. Use an arrow from the active code to the corresponding result. The right panel may use a light whiteboard or matching dark terminal; do not remove the left code panel.
+4. Reveal each line before showing its result. Narrate what the line does, the input shape, operation, resulting shape/value and why it matters. Pause briefly on results. Do not use unrelated cutaways, full-screen bullet slides, cinematic introductions, decorative AI animations, talking avatars, generic architecture montages or invented code.
+5. Use green for allowed mask entries and successful checks, muted grey for disallowed entries, copper for text features, yellow-gold for visual features, cyan for tensor dimensions and amber for memory warnings. Prioritize contrast and readability over decorative effects.
+6. Use the supplied Python code and verified expected output as the source of truth. All snippets must preserve identifiers, parameter values, operators and indentation. Do not fabricate terminal output, latency numbers, GPU measurements or kernel selection. Render outputs as a reconstruction of the supplied CPU run, not a claim of live execution.
+
+SCENE 1 — 00:00–00:20 | OPEN THE PYTHON FILE AND IMPORTS
+LEFT: import torch; import torch.nn as nn; import torch.nn.functional as F; from typing import Tuple.
+RIGHT: arrows from torch to tensors and masks, nn to projector layers, F to scaled_dot_product_attention, Tuple to return type annotation. Tiny roadmap: masks -> projector -> verification -> memory -> SDPA.
+Narration: "Today we will follow the actual PyTorch code to see which tokens can attend to each other, how vision features enter a language model, and what the resulting tensors cost."
+Do not give a separate architecture lecture. Scroll immediately to build_attention_masks.
+
+SCENE 2 — 00:20–01:05 | BUILD THE FULL CAUSAL MASK
+LEFT: highlight the function signature, input validation and full_mask = torch.tril(torch.ones(seq_len, seq_len, dtype=torch.bool)).
+RIGHT: T=8, w=3. Draw an 8x8 grid, rows=query positions, columns=key positions, index 0 through 7. First show the Boolean all-True grid, then apply tril to retain the lower triangle including the diagonal. True means allowed. Future positions are False. Show row counts [1,2,3,4,5,6,7,8], total 36. Output shape [8,8], dtype bool. This is a mask, not attention probabilities. Do not show 64 allowed pairs.
+
+SCENE 3 — 01:05–02:15 | BUILD THE SLIDING-WINDOW MASK
+LEFT: scroll to row_idx, col_idx, distance, window_mask and return. Highlight each operation in turn.
+RIGHT: row_idx shape [8,1] is a vertical vector 0..7; col_idx shape [1,8] is horizontal. Broadcasting subtraction produces [8,8] with distance[i,j]=i-j. For zero-based row 4, show [4,3,2,1,0,-1,-2,-3]. Highlight distance < 3, then intersect with full_mask using &, which also excludes all future positions. In row 4 only columns 2,3,4 are allowed. Reveal an accurate complete 8x8 window grid; row counts [1,2,3,3,3,3,3,3]. Explain w includes current token; 21 pairs, 15 fewer, 41.67% reduction relative to 36. Both masks are still [8,8]. Return the two masks as a tuple. Never confuse local connectivity with physically sparse tensor storage.
+
+SCENE 4 — 02:15–03:25 | CONSTRUCT MultimodalProjector
+LEFT: class MultimodalProjector(nn.Module), __init__, super().__init__(), self.proj = nn.Sequential(...). Highlight LayerNorm(visual_dim), Linear(visual_dim, model_dim, bias=False), GELU(), Linear(model_dim, model_dim, bias=False), in order.
+RIGHT: tiny illustrative 4x4 patch grid = 16 visual positions; mark external vision encoder as outside this program. Input is synthetic encoded features, not raw image pixels. Use B=2, N_vis=16, d_v=768, d_model=1024. Trace [2,16,768] -> LayerNorm [2,16,768] -> Linear [2,16,1024] -> GELU [2,16,1024] -> Linear [2,16,1024]. LayerNorm normalizes features along last dimension; linear changes hidden size, GELU adds nonlinearity. Neither linear layer changes token count. No actual ViT, tokenizer, pretrained vision model or language model is run here. Do not replace the MLP with a single projection.
+
+SCENE 5 — 03:25–04:15 | FOLLOW THE FORWARD PASS
+LEFT: forward(self, visual_patches, text_embeds), projected_vis = self.proj(visual_patches), combined = torch.cat([projected_vis, text_embeds], dim=1), return combined.
+RIGHT: show two input tensors: [2,16,768] vision and [2,24,1024] text. Project vision to [2,16,1024], then align both on their identical hidden width. Show 16 gold visual positions followed by 24 copper text positions; arrow from dim=1 to the growing sequence axis. Output [2,40,1024]. Keep batch and hidden size unchanged; dim=1 is sequence, not feature or batch. Do not add features elementwise or show 40 discrete text IDs. These are continuous embeddings. Return the combined tensor, not logits.
+
+SCENE 6 — 04:15–05:15 | EXECUTE THE VERIFICATION SUITE
+LEFT: if __name__ == '__main__', manual_seed(42), set_num_threads(2), T,w=8,3, call build_attention_masks, print both masks, sum().item(), print and assert pair counts. Then show B=2, num_vis=16, num_text=24, d_v=768, d_model=1024; instantiate projector; create randn tensors; no_grad; run projection and forward; assert_close for visual and text slices; shape assertion.
+RIGHT: briefly jump back to the already defined function visually only via an arrow, then show actual terminal results from expected_output.txt, in order:
+Full Causal Pairs (T=8): 36 (Theoretical: 36)
+Sliding Window Pairs (T=8, w=3): 21 (Theoretical: 21)
+Mask Pair Arithmetic Verified Successfully: 36 vs 21 pairs.
+Visual features: [2, 16, 768]
+Projected vision: [2, 16, 1024]
+Text embeddings: [2, 24, 1024]
+Combined Multimodal Tensor Shape: [2, 40, 1024]
+Multimodal Concatenation Verified: 16 visual + 24 text -> 40 total positions.
+Show green check marks at assertions. Explain that seed controls synthetic randomness; no_grad disables autograd recording. The slice assertions also verify that concatenation preserved visual-first order and text values.
+
+SCENE 7 — 05:15–06:45 | RUN THE SCALING AND DENSE ALLOCATION EXPERIMENTS
+LEFT: scroll to the loop over T=(8,64,512,4096), w=64; sum masks, m=min(T,w); formula assertions and print. Highlight grid% = 100*local/(T*T) vs causal% = 100*local/full.
+RIGHT: reveal the actual table row by row:
+T     w     full      local      grid%    causal%
+   8    64        36        36    56.25    100.00
+  64    64      2080      2080    50.78    100.00
+ 512    64    131328     30752    11.73     23.42
+4096    64   8390656    260128     1.55      3.10
+Explain that the separate canonical example had w=3, but the sweep uses w=64 for every T. At 4096 the local mask retains 1.55% of the dense grid or 3.10% of full causal pairs. Do not interchange denominators. For an implementation exploiting locality, theoretical pair work scales O(T*w) when w<=T; the provided dense construction does not achieve that complexity.
+LEFT: T,head_dim=4096,32; q and k; scores = q @ k.transpose(-2,-1) / head_dim**0.5; masked_scores = scores.masked_fill(~window_mask, float("-inf")); tensor.numel() * tensor.element_size() / 2**20.
+RIGHT: Q [1,1,4096,32] x K-transpose [1,1,32,4096] -> scores [1,1,4096,4096]. FP32 = 4 bytes/element. 16,777,216 entries = 67,108,864 bytes = 64 MiB. Show the band inside the same full-sized grid. Print:
+Dense scores: [1, 1, 4096, 4096], 64.00 MiB
+Masked scores: [1, 1, 4096, 4096], 64.00 MiB
+Each is a separate logical tensor payload; not total peak memory or measured GPU VRAM. Masking after matmul does not reduce allocated dimensions or the already performed dense multiplication. Do not claim a sparse kernel was run.
+
+SCENE 8 — 06:45–07:45 | EXACT ATTENTION REFERENCE VS SDPA
+LEFT: T=8, head_dim=32; q,k,v; full_mask; scores; reference = scores.masked_fill(~full_mask, float("-inf")).softmax(dim=-1) @ v; result = F.scaled_dot_product_attention(q, k, v, is_causal=True, dropout_p=0.0); assert_close with atol=1e-6, rtol=1e-5.
+RIGHT: trace both paths from same Q,K,V [1,1,8,32] to outputs [1,1,8,32]. Show output from actual run: SDPA output: [1, 1, 8, 32]; reference comparison: PASS. Explain tolerance-based equivalence, not bitwise equality. Then in the right panel only, draw a brief conceptual HBM -> Q/K/V tiles in on-chip SRAM -> online softmax and output accumulation -> output. FlashAttention is exact dense attention with IO-aware tiling; it avoids materializing the entire intermediate score/probability grid in HBM, not the dense attention mathematics. SDPA may select different backends depending on hardware and inputs; this CPU experiment verifies the API result, not CUDA FlashAttention, speedup or GPU memory. No fake benchmarks. Keep the actual SDPA line visible during the small diagram.
+
+SCENE 9 — 07:45–08:30 | MULTIMODAL COST AND FINAL CHECKS
+LEFT: scroll to text_T, combined_T, dense_before, dense_after, causal_before, causal_after and print lines; finish at print("All checks passed.").
+RIGHT: 24 -> 40 positions; dense score entries 24^2=576 -> 40^2=1600, 2.78x; full causal pairs 300 -> 820, 2.73x. These are counts, not measured prefill latency or complete model compute. More visual positions consume context in this concatenative design; other designs may use cross-attention. Context capacity is not guaranteed recall. Keep the code visible; show final verified outputs and green check beside All checks passed.
+Closing narration: "Sliding windows decide which tokens may communicate. FlashAttention changes how exact attention is computed in memory. Multimodal projection changes which representations enter the sequence. These are three separate engineering decisions." One short bridge to CW-16: prefill, decode and KV cache.
+
+FINAL QUALITY GATE
+
+Before finalizing the video, check: actual code appeared within 5 seconds; code visible for >=85% of runtime; source scroll proceeds from imports to final assertions; right panel synchronized with highlighted source; no standalone theory section; correct 36 vs 21 masks, 1.55% vs 3.10% denominators, 64 MiB per score tensor, 16+24=40 and [2,40,1024]; correct distinction between SDPA CPU verification and FlashAttention GPU performance; no unsupported latency, memory or speed claims. If duration is limited, compress narration or diagrams, never skip code execution or replace it with slides. End with the real output: All checks passed.

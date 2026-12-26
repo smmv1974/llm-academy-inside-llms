@@ -1,0 +1,14 @@
+Blocks, slots, tokens, unused: (7, 28, 21, 7)
+Internal fragmentation: 25.0%
+Block tables A, B: [0, 2] [1]
+B after growth and A release: [1, 0]
+Canonical TTFT: 45 ms; TPOT: 10.53 ms/token
+static trace: [(0, 'admit', 1), (0, 'admit', 2), (2, 'finish', 1), (5, 'finish', 2), (5, 'admit', 3), (7, 'finish', 3)]
+static tiny makespan: 7
+continuous trace: [(0, 'admit', 1), (0, 'admit', 2), (2, 'finish', 1), (2, 'admit', 3), (4, 'finish', 3), (5, 'finish', 2)]
+continuous tiny makespan: 5
+Synthetic experiment (steps, NOT milliseconds):
+static {'steps': 390, 'queue': 159.9, 'ttft_p50': 181, 'ttft_p95': 292, 'tpot_p50': 1.0, 'tpot_p95': 1.0, 'peak_blocks': 90, 'idle_slots': 599, 'tokens_per_step': 2.338, 'requests_per_step': 0.0513}
+continuous {'steps': 255, 'queue': 77.3, 'ttft_p50': 73, 'ttft_p95': 161, 'tpot_p50': 1.0, 'tpot_p95': 1.0, 'peak_blocks': 108, 'idle_slots': 59, 'tokens_per_step': 3.576, 'requests_per_step': 0.0784}
+Prefix hits, pinned blocks, computed tokens, avoided tokens: (4, 16, 64, 256)
+All verification checks passed.

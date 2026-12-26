@@ -1,0 +1,29 @@
+
+=== Raw KV cache sizing (theoretical) ===
+4K GQA: 536,870,912 bytes = 512.0 MiB
+T=4096 MHA H_kv=32:  2048.0 MiB
+T=4096 GQA H_kv= 8:   512.0 MiB
+T=4096 MQA H_kv= 1:    64.0 MiB
+T=8192 MHA H_kv=32:  4096.0 MiB
+T=8192 GQA H_kv= 8:  1024.0 MiB
+T=8192 MQA H_kv= 1:   128.0 MiB
+
+=== Prefill / decode equivalence (CPU FP32) ===
+Prefill: K/V shape=[1, 2, 5, 32]; K/V length=5
+Decode 1: pos=5; K/V length=6; max_diff=2.09e-07; allclose=True
+Decode 2: pos=6; K/V length=7; max_diff=1.79e-07; allclose=True
+Decode 3: pos=7; K/V length=8; max_diff=1.79e-07; allclose=True
+Final K/V shape=[1, 2, 8, 32]; raw bytes=4,096
+Cached multi-token chunk: PASS
+All incremental attention outputs match within tolerance.
+
+=== Randomized audit ===
+100 randomized prefixes / 300 decode steps: PASS
+
+=== Theoretical attention score counts per new-token step ===
+T = total prefix length including current token; counts per query head
+T=  16: uncached=      256; cached=   16
+T=  64: uncached=    4,096; cached=   64
+T= 256: uncached=   65,536; cached=  256
+T=1024: uncached=1,048,576; cached=1,024
+Counts for dense score matrices, not measured latency or FLOPs.
